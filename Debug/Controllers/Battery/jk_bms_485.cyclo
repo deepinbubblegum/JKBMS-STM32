@@ -1,0 +1,9 @@
+../Controllers/Battery/jk_bms_485.c:14:10:getCurrent	2
+../Controllers/Battery/jk_bms_485.c:22:8:getTemperature	2
+../Controllers/Battery/jk_bms_485.c:29:6:Request_JK_Battery_485_Status_Frame	2
+../Controllers/Battery/jk_bms_485.c:39:6:JK_Battery_485_Check_Frame_CRC_v0	4
+../Controllers/Battery/jk_bms_485.c:55:6:JK_Battery_485_Check_Frame_CRC_v1	3
+../Controllers/Battery/jk_bms_485.c:66:6:JK_Battery_485_Check_Frame_CRC	2
+../Controllers/Battery/jk_bms_485.c:75:6:Parse_JK_Battery_485_Status_Frame_v0	2
+../Controllers/Battery/jk_bms_485.c:167:6:Parse_JK_Battery_485_Status_Frame_v1	4
+../Controllers/Battery/jk_bms_485.c:188:6:Parse_JK_Battery_485_Status_Frame	2

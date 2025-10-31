@@ -1,0 +1,3 @@
+../Controllers/Battery/jkbms.c:15:6:JKBMS_Init	16	static
+../Controllers/Battery/jkbms.c:23:6:ReadAll	128	static
+../Controllers/Battery/jkbms.c:55:6:ReadTotalVoltage	128	static

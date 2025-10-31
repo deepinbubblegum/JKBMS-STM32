@@ -1,0 +1,9 @@
+{
+    "files.associations": {
+        "cstdint": "c",
+        "compare": "c",
+        "string_view": "c",
+        "bitset": "c",
+        "main.h": "c"
+    }
+}
