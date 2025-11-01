@@ -29,10 +29,10 @@ int8_t getTemperature(const int16_t value) {
 void Request_JK_Battery_485_Status_Frame(UART_HandleTypeDef uart, bms_type type) {
 	switch(type){
 	    case v1:
-	    	HAL_UART_Transmit(&uart, request_Status_Frame_v1, 21, 1000);
+	    	HAL_UART_Transmit(&uart, request_Status_Frame_v1, 21, 200);
 	    	return;
 	    default:
-	    	HAL_UART_Transmit(&uart, request_Status_Frame_v0, 21, 1000);
+	    	HAL_UART_Transmit(&uart, request_Status_Frame_v0, 21, 200);
 	}
 }
 

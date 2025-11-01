@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "Battery/jk_bms_485.h"
+#include "Battery/jkbms.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -81,6 +81,7 @@ PUTCHAR_PROTOTYPE
 }
 
 uint8_t bms_rx_buffer[512];
+struct jk_bms_battery_info JKBMS_Info;
 /* USER CODE END 0 */
 
 /**
@@ -129,39 +130,46 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    Request_JK_Battery_485_Status_Frame(huart4, v0);
+    // 3. ใช้ชื่อฟังก์ชันใหม่ และส่ง &huart4 (พอยน์เตอร์)
+    JK_BMS_RequestStatus(&huart4, BMS_V0); // (Enum ก็เปลี่ยนชื่อเป็น BMS_V0)
 
     memset(bms_rx_buffer, 0, sizeof(bms_rx_buffer));
     HAL_StatusTypeDef status;
 
+    // หมายเหตุ: การรับข้อมูลแบบนี้มีจุดอ่อน (ดูคำแนะนำด้านล่าง)
     status = HAL_UART_Receive(&huart4, bms_rx_buffer, sizeof(bms_rx_buffer), 500);
 
     if (status == HAL_OK || status == HAL_TIMEOUT)
     {
-      if (JK_Battery_485_Check_Frame_CRC(bms_rx_buffer, sizeof(bms_rx_buffer), v0))
+      // 4. ใช้ชื่อฟังก์ชัน CheckFrame ใหม่
+      // *** ดู "ข้อแนะนำสำคัญ" ด้านล่างเกี่ยวกับ `sizeof(bms_rx_buffer)` ***
+      if (JK_BMS_CheckFrame(bms_rx_buffer, sizeof(bms_rx_buffer), BMS_V0))
       {
-        Parse_JK_Battery_485_Status_Frame(bms_rx_buffer, v0);
-
-        float total_voltage = jk_bms_battery_info.battery_status.battery_voltage * 0.01f;
-        uint8_t soc = jk_bms_battery_info.battery_status.battery_soc;
-        int8_t mos_temp = jk_bms_battery_info.battery_status.power_tube_temperature;
-        int8_t temp_1 = jk_bms_battery_info.battery_status.sensor_temperature_1;
-        int8_t temp_2 = jk_bms_battery_info.battery_status.sensor_temperature_2;
-        int16_t raw_current = jk_bms_battery_info.battery_status.battery_current;
-        float current_amps = raw_current * 0.01f;
-
-        printf("Parse OK -> Voltage: %.2f V, SOC: %d %%\n", total_voltage, soc);
-        printf("Current: %.2f A\n", current_amps);
-        printf("Temps -> MOS: %d C, Sensor1: %d C, Sensor2: %d C\n", mos_temp, temp_1, temp_2);
-        printf("--- Individual Cell Voltages ---\n");
-
-        for (uint8_t i = 0; i < jk_bms_battery_info.cells_number; i++)
+        // 5. ส่งพอยน์เตอร์ (&JKBMS_Info) ให้ฟังก์ชัน Parse
+        if (JK_BMS_ParseStatusFrame(bms_rx_buffer, BMS_V0, &JKBMS_Info))
         {
-          uint16_t cell_mv = jk_bms_battery_info.cells_voltage[i].cell_voltage;
-          float cell_v = cell_mv / 1000.0f;
-          printf("  Cell %02d: %d mV (%.3f V)\n", i + 1, cell_mv, cell_v);
+          // 6. เข้าถึงข้อมูลผ่านตัวแปรใหม่ (JKBMS_Info)
+          float total_voltage = JKBMS_Info.battery_status.battery_voltage * 0.01f;
+          uint8_t soc = JKBMS_Info.battery_status.battery_soc;
+          int8_t mos_temp = JKBMS_Info.battery_status.power_tube_temperature;
+          int8_t temp_1 = JKBMS_Info.battery_status.sensor_temperature_1;
+          int8_t temp_2 = JKBMS_Info.battery_status.sensor_temperature_2;
+          int16_t raw_current = JKBMS_Info.battery_status.battery_current;
+          float current_amps = raw_current * 0.01f;
+
+          printf("Parse OK -> Voltage: %.2f V, SOC: %d %%\n", total_voltage, soc);
+          printf("Current: %.2f A\n", current_amps);
+          printf("Temps -> MOS: %d C, Sensor1: %d C, Sensor2: %d C\n", mos_temp, temp_1, temp_2);
+          printf("--- Individual Cell Voltages ---\n");
+
+          for (uint8_t i = 0; i < JKBMS_Info.cells_number; i++)
+          {
+            uint16_t cell_mv = JKBMS_Info.cells_voltage[i].cell_voltage;
+            float cell_v = cell_mv / 1000.0f;
+            printf("  Cell %02d: %d mV (%.3f V)\n", i + 1, cell_mv, cell_v);
+          }
+          printf("----------------------------------\n");
         }
-        printf("----------------------------------\n");
       }
       else
       {
