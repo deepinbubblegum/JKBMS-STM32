@@ -107,4 +107,4 @@ bool JK_BMS_ParseStatusFrame(uint8_t *data, bms_type type, struct jk_bms_battery
 
 ## License
 
-ยังไม่มีไฟล์ license จนกว่าจะเพิ่ม ผู้อื่นยังไม่มีสิทธิ์ที่ระบุชัดเจนในการนำโค้ดไปใช้ซ้ำ
+MIT ดู [LICENSE](LICENSE) ส่วนโฟลเดอร์ `Drivers/` เป็นโค้ดของ ST ใช้ license ของ ST

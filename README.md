@@ -107,4 +107,4 @@ Open `JKBMS.ioc` / the project in STM32CubeIDE and build. `printf` goes to USART
 
 ## License
 
-No license file has been added yet. Until one is, others have no explicit permission to reuse the code.
+MIT, see [LICENSE](LICENSE). The `Drivers/` folder is ST's code under its own licenses.
